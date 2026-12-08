@@ -1,0 +1,9 @@
+<a class="item" href="/hotels/<%= h.id %><%= typeof qs !== 'undefined' && qs ? '?' + qs : '' %>" style="color:inherit;text-decoration:none">
+  <div class="thumb"><% if (h.image_url) { %><img src="<%= h.image_url %>" alt="<%= loc(h,'name') %>" loading="lazy"><% } %><span class="tag">📍 <%= loc(h,'city') %></span></div>
+  <div class="body">
+    <h3 class="mt0" style="margin:0"><%= loc(h,'name') %></h3>
+    <%- include('stars', { n: h.stars }) %>
+    <p class="muted small" style="margin:0"><%= (loc(h,'description') || '').slice(0, 90) %>…</p>
+    <div class="foot"><span class="small muted"><%= t('hotel.from') %></span><span class="price"><%= money(h.min_price) %> <span class="small muted">/ <%= t('hotel.night') %></span></span></div>
+  </div>
+</a>

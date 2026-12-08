@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="container mt">
+  <%- include('../partials/flash') %>
+  <div class="row between"><h1><%= t('nav.myBookings') %></h1>
+    <div class="row"><a class="btn outline" href="/hotels">🏨 <%= t('account.bookHotel') %></a><a class="btn outline" href="/trips">✈ <%= t('account.bookTrip') %></a></div></div>
+  <div class="grid g4 mb">
+    <div class="stat"><div class="v"><%= stats.total || 0 %></div><div class="l"><%= t('account.totalBookings') %></div></div>
+    <div class="stat"><div class="v"><%= stats.confirmed || 0 %></div><div class="l"><%= t('status.confirmed') %></div></div>
+    <div class="stat"><div class="v"><%= stats.pending || 0 %></div><div class="l"><%= t('status.pending') %></div></div>
+  </div>
+  <div class="row mb">
+    <% ['', 'pending', 'confirmed', 'completed', 'cancelled'].forEach(function (s) { %>
+      <a class="btn sm <%= status === s ? '' : 'ghost' %>" href="/account<%= s ? '?status=' + s : '' %>"><%= s ? t('status.' + s) : t('common.all') %></a>
+    <% }) %>
+  </div>
+  <% if (!bookings.length) { %><div class="card empty"><%= t('account.noBookings') %></div><% } %>
+  <div class="grid g2">
+  <% bookings.forEach(function (b) { %>
+    <div class="item" style="flex-direction:row">
+      <div class="thumb" style="width:130px;aspect-ratio:auto;flex-shrink:0"><% if (b.detail.image_url) { %><img src="<%= b.detail.image_url %>" alt=""><% } %></div>
+      <div class="body">
+        <div class="row between"><strong dir="ltr"><%= b.booking_code %></strong><span class="badge <%= b.status %>"><%= t('status.' + b.status) %></span></div>
+        <div><%- include('../partials/booking-title', { b: b }) %></div>
+        <div class="small muted">📅 <%= b.booking_type === 'hotel' ? fmtDate(b.detail.check_in) + ' → ' + fmtDate(b.detail.check_out) : fmtDate(b.detail.departure_date) %></div>
+        <div class="foot">
+          <span class="price"><%= money(b.total_amount) %></span>
+          <span class="row">
+            <% if (b.balance > 0 && ['pending','confirmed'].includes(b.status)) { %><a class="btn accent sm" href="/account/bookings/<%= b.id %>/pay"><%= t('pay.payNow') %></a><% } %>
+            <a class="btn sm outline" href="/account/bookings/<%= b.id %>"><%= t('common.details') %></a>
+          </span>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

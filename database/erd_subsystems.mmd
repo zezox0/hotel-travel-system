@@ -1,0 +1,142 @@
+erDiagram
+  ROLES ||--o{ USERS : "has"
+  USERS ||--o{ USER_SESSIONS : "opens"
+  USERS ||--o{ BOOKINGS : "makes"
+  USERS ||--o{ REVIEWS : "writes"
+  USERS ||--o{ NOTIFICATIONS : "receives"
+  USERS ||--o{ AUDIT_LOGS : "performs"
+  CITIES ||--o{ HOTELS : "located in"
+  CITIES ||--o{ TRIPS : "destination"
+  HOTELS ||--o{ HOTEL_IMAGES : "has"
+  HOTELS ||--o{ HOTEL_AMENITIES : "offers"
+  AMENITIES ||--o{ HOTEL_AMENITIES : "in"
+  HOTELS ||--o{ ROOM_TYPES : "contains"
+  ROOM_TYPES ||--o{ ROOM_RATES : "seasonal price"
+  ROOM_TYPES ||--o{ HOTEL_BOOKINGS : "reserved in"
+  TRIPS ||--o{ TRIP_ITINERARY : "day plan"
+  TRIPS ||--o{ TRIP_SCHEDULES : "runs on"
+  TRIP_SCHEDULES ||--o{ TRIP_BOOKINGS : "reserved in"
+  BOOKINGS ||--o| HOTEL_BOOKINGS : "is a"
+  BOOKINGS ||--o| TRIP_BOOKINGS : "is a"
+  TRIP_BOOKINGS ||--o{ TRIP_TRAVELERS : "lists"
+  BOOKINGS ||--o| BOOKING_CANCELLATIONS : "cancelled by"
+  BOOKINGS ||--o{ BOOKING_STATUS_HISTORY : "tracks"
+  BOOKINGS ||--o{ PAYMENTS : "paid by"
+  BOOKINGS ||--o| INVOICES : "billed in"
+  BOOKINGS ||--o| REVIEWS : "reviewed in"
+  PAYMENT_METHODS ||--o{ PAYMENTS : "via"
+  PAYMENTS ||--o{ REFUNDS : "refunded by"
+
+  ROLES { tinyint role_id PK
+    varchar role_code UK }
+  USERS { int user_id PK
+    tinyint role_id FK
+    varchar full_name
+    varchar email UK
+    varchar password_hash
+    enum preferred_lang
+    bool is_active }
+  USER_SESSIONS { char session_id PK
+    int user_id FK
+    datetime expires_at }
+  CITIES { smallint city_id PK
+    varchar name_ar
+    varchar name_en }
+  HOTELS { int hotel_id PK
+    smallint city_id FK
+    varchar name_ar
+    varchar name_en
+    tinyint stars
+    bool is_active }
+  AMENITIES { smallint amenity_id PK
+    varchar code UK }
+  HOTEL_AMENITIES { int hotel_id PK,FK
+    smallint amenity_id PK,FK }
+  HOTEL_IMAGES { int image_id PK
+    int hotel_id FK
+    varchar image_url }
+  ROOM_TYPES { int room_type_id PK
+    int hotel_id FK
+    enum category
+    tinyint capacity
+    decimal base_price
+    smallint total_units }
+  ROOM_RATES { int rate_id PK
+    int room_type_id FK
+    date start_date
+    date end_date
+    decimal price }
+  TRIPS { int trip_id PK
+    smallint city_id FK
+    varchar title_ar
+    varchar title_en
+    tinyint duration_days
+    decimal price_per_person }
+  TRIP_ITINERARY { int itinerary_id PK
+    int trip_id FK
+    tinyint day_number }
+  TRIP_SCHEDULES { int schedule_id PK
+    int trip_id FK
+    date departure_date
+    date return_date
+    smallint capacity
+    smallint seats_booked
+    enum status }
+  BOOKINGS { int booking_id PK
+    varchar booking_code UK
+    int user_id FK
+    enum booking_type
+    enum status
+    decimal total_amount
+    date start_date }
+  HOTEL_BOOKINGS { int booking_id PK,FK
+    int room_type_id FK
+    date check_in
+    date check_out
+    tinyint rooms_count
+    tinyint guests }
+  TRIP_BOOKINGS { int booking_id PK,FK
+    int schedule_id FK
+    tinyint travelers
+    decimal price_per_person }
+  TRIP_TRAVELERS { int traveler_id PK
+    int booking_id FK
+    varchar full_name }
+  CANCELLATION_POLICIES { smallint policy_id PK
+    enum booking_type
+    int min_hours_before
+    tinyint refund_percent }
+  BOOKING_CANCELLATIONS { int booking_id PK,FK
+    int cancelled_by FK
+    tinyint refund_percent
+    decimal refund_amount }
+  BOOKING_STATUS_HISTORY { bigint history_id PK
+    int booking_id FK
+    varchar old_status
+    varchar new_status }
+  PAYMENT_METHODS { varchar method_code PK
+    bool is_online }
+  PAYMENTS { int payment_id PK
+    int booking_id FK
+    varchar method_code FK
+    decimal amount
+    enum status
+    varchar transaction_ref UK
+    char card_last4 }
+  REFUNDS { int refund_id PK
+    int payment_id FK
+    decimal amount }
+  INVOICES { int invoice_id PK
+    int booking_id FK,UK
+    decimal total }
+  REVIEWS { int review_id PK
+    int booking_id FK,UK
+    int user_id FK
+    tinyint rating }
+  NOTIFICATIONS { bigint notification_id PK
+    int user_id FK }
+  AUDIT_LOGS { bigint log_id PK
+    int user_id FK
+    varchar action }
+  SYSTEM_SETTINGS { varchar setting_key PK
+    varchar setting_value }

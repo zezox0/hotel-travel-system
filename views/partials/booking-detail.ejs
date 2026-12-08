@@ -1,0 +1,45 @@
+<div class="card mb">
+  <div class="row between">
+    <h2 style="margin:0"><%- include('booking-title', { b: b }) %></h2>
+    <span class="badge <%= b.status %>"><%= t('status.' + b.status) %></span>
+  </div>
+  <dl class="kv mt">
+    <dt><%= t('booking.code') %></dt><dd dir="ltr" style="text-align:start"><%= b.booking_code %></dd>
+    <dt><%= t('booking.createdAt') %></dt><dd><%= fmtDate(b.created_at) %></dd>
+    <% if (b.booking_type === 'hotel') { const d = b.detail; %>
+      <dt><%= t('search.city') %></dt><dd><%= loc(d,'city') %></dd>
+      <dt><%= t('booking.checkIn') %></dt><dd><%= fmtDate(d.check_in) %></dd>
+      <dt><%= t('booking.checkOut') %></dt><dd><%= fmtDate(d.check_out) %> (<%= t('booking.nights', { n: d.nights }) %>)</dd>
+      <dt><%= t('booking.rooms') %></dt><dd><%= d.rooms_count %> × <%= money(d.price_per_night) %> / <%= t('hotel.night') %></dd>
+      <dt><%= t('booking.guests') %></dt><dd><%= d.guests %></dd>
+    <% } else { const d = b.detail; %>
+      <dt><%= t('search.destination') %></dt><dd><%= loc(d,'destination') %></dd>
+      <dt><%= t('trip.departure') %></dt><dd><%= fmtDate(d.departure_date) %></dd>
+      <dt><%= t('trip.return') %></dt><dd><%= fmtDate(d.return_date) %></dd>
+      <dt><%= t('trip.travelers') %></dt><dd><%= d.travelers %> × <%= money(d.price_per_person) %></dd>
+    <% } %>
+    <% if (b.notes) { %><dt><%= t('booking.notes') %></dt><dd><%= b.notes %></dd><% } %>
+    <dt><%= t('booking.total') %></dt><dd class="price"><%= money(b.total_amount) %></dd>
+    <dt><%= t('pay.paid') %></dt><dd><%= money(b.paid_amount) %></dd>
+    <% if (b.refunded_amount > 0) { %><dt><%= t('pay.refunded') %></dt><dd><%= money(b.refunded_amount) %></dd><% } %>
+    <% if (b.status !== 'cancelled') { %><dt><%= t('pay.balance') %></dt><dd><%= money(Math.max(0, b.balance)) %></dd><% } %>
+    <% if (b.cancelled_at) { %><dt><%= t('booking.cancelledAt') %></dt><dd><%= fmtDate(b.cancelled_at) %> — <%= b.cancel_reason || '' %></dd><% } %>
+  </dl>
+</div>
+<div class="card p0 mb">
+  <div style="padding:16px 20px 0"><h3><%= t('pay.history') %></h3></div>
+  <div class="table-wrap"><table>
+    <tr><th><%= t('pay.ref') %></th><th><%= t('pay.type') %></th><th><%= t('pay.method') %></th><th><%= t('pay.amount') %></th><th><%= t('common.status') %></th><th><%= t('common.date') %></th><% if (typeof adminView !== 'undefined') { %><th></th><% } %></tr>
+    <% b.payments.forEach(function (p) { %>
+    <tr><td dir="ltr" class="small"><%= p.transaction_ref %></td><td><span class="badge <%= p.kind %>"><%= t('pay.kind.' + p.kind) %></span></td>
+      <td><%= t('pay.m.' + p.method) %><%= p.card_last4 ? ' •••• ' + p.card_last4 : '' %></td><td><%= money(p.amount) %></td>
+      <td><span class="badge <%= p.status %>"><%= t('pstatus.' + p.status) %></span></td><td class="small"><%= fmtDate(p.paid_at || p.created_at) %></td>
+      <% if (typeof adminView !== 'undefined') { %><td><% if (p.status === 'pending') { %>
+        <form class="inline-form" method="post" action="/admin/payments/<%= p.id %>/confirm"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ok sm"><%= t('admin.confirmPayment') %></button></form>
+        <form class="inline-form" method="post" action="/admin/payments/<%= p.id %>/reject"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm"><%= t('admin.reject') %></button></form>
+      <% } %></td><% } %>
+    </tr>
+    <% }) %>
+    <% if (!b.payments.length) { %><tr><td colspan="7" class="empty"><%= t('pay.none') %></td></tr><% } %>
+  </table></div>
+</div>

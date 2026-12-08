@@ -1,0 +1,11 @@
+<%- include('header') %>
+<div class="admin">
+  <aside>
+    <% [['dashboard','/admin','📊','admin.dashboard'],['hotels','/admin/hotels','🏨','admin.hotels'],['trips','/admin/trips','✈','admin.trips'],
+        ['bookings','/admin/bookings','📑','admin.bookings'],['payments','/admin/payments','💳','admin.payments'],['customers','/admin/customers','👥','admin.customers'],
+        ['settings','/admin/settings','⚙','admin.settings'],['audit','/admin/audit','🛡','admin.audit']].forEach(function (s) { %>
+      <a href="<%= s[1] %>" class="<%= adminSection === s[0] ? 'active' : '' %>"><%= s[2] %> <%= t(s[3]) %></a>
+    <% }) %>
+  </aside>
+  <main>
+    <%- include('flash') %>

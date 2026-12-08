@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<div class="container mt">
+  <%- include('../partials/flash') %>
+  <h1><%= t('nav.profile') %></h1>
+  <div class="grid g2">
+    <form class="card" method="post" action="/account/profile">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3><%= t('account.personalInfo') %></h3>
+      <div class="field"><label><%= t('auth.fullName') %></label><input name="full_name" value="<%= currentUser.full_name %>" required minlength="3"></div>
+      <div class="field"><label><%= t('auth.email') %></label><input value="<%= currentUser.email %>" disabled dir="ltr"></div>
+      <div class="field"><label><%= t('auth.phone') %></label><input name="phone" value="<%= currentUser.phone || '' %>" dir="ltr"></div>
+      <div class="field"><label><%= t('account.language') %></label>
+        <select name="preferred_lang"><option value="ar" <%= currentUser.preferred_lang === 'ar' ? 'selected' : '' %>>العربية</option><option value="en" <%= currentUser.preferred_lang === 'en' ? 'selected' : '' %>>English</option></select></div>
+      <button class="btn"><%= t('common.save') %></button>
+    </form>
+    <form class="card" method="post" action="/account/password">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3><%= t('account.changePassword') %></h3>
+      <div class="field"><label><%= t('account.currentPassword') %></label><input type="password" name="current_password" required autocomplete="current-password"></div>
+      <div class="field"><label><%= t('account.newPassword') %></label><input type="password" name="new_password" required minlength="8" autocomplete="new-password"><div class="small muted"><%= t('auth.passwordHint') %></div></div>
+      <div class="field"><label><%= t('auth.password2') %></label><input type="password" name="new_password2" required minlength="8" autocomplete="new-password"></div>
+      <button class="btn"><%= t('account.changePassword') %></button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

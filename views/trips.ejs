@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="container mt">
+  <%- include('partials/flash') %>
+  <h1><%= t('nav.trips') %></h1>
+  <div class="with-side">
+    <form class="card" method="get">
+      <div class="field"><label><%= t('search.destination') %></label><input name="q" value="<%= f.q %>" placeholder="<%= t('search.destinationPh') %>"></div>
+      <div class="field"><label><%= t('search.from') %></label><input type="date" name="from" value="<%= f.from %>"></div>
+      <div class="field"><label><%= t('search.to') %></label><input type="date" name="to" value="<%= f.to %>"></div>
+      <div class="field"><label><%= t('trip.duration') %></label>
+        <select name="duration"><option value=""><%= t('search.any') %></option>
+          <option value="1" <%= f.duration === '1' ? 'selected' : '' %>><%= t('trip.dayTrip') %></option>
+          <option value="multi" <%= f.duration === 'multi' ? 'selected' : '' %>><%= t('trip.multiDay') %></option></select></div>
+      <div class="field"><label><%= t('search.maxPrice') %></label><input type="number" min="0" name="maxPrice" value="<%= f.maxPrice %>"></div>
+      <div class="field"><label><%= t('search.sort') %></label>
+        <select name="sort">
+          <% [['date','sort.date'],['price','sort.priceAsc'],['price_desc','sort.priceDesc']].forEach(function (o) { %>
+          <option value="<%= o[0] %>" <%= f.sort === o[0] ? 'selected' : '' %>><%= t(o[1]) %></option><% }) %>
+        </select></div>
+      <button class="btn block">🔍 <%= t('search.search') %></button>
+      <a href="/trips" class="btn ghost block mt"><%= t('search.reset') %></a>
+    </form>
+    <div>
+      <p class="muted"><%= t('search.results', { n: trips.length }) %></p>
+      <% if (!trips.length) { %><div class="card empty"><%= t('search.noResults') %></div><% } %>
+      <div class="grid g3"><% trips.forEach(function (tr) { %><%- include('partials/trip-card', { tr: tr }) %><% }) %></div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

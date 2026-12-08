@@ -1,0 +1,28 @@
+<%- include('../partials/admin-start') %>
+<div class="row between"><h1><%= b.booking_code %></h1><a class="btn ghost" href="/admin/bookings"><%= t('common.back') %></a></div>
+<div class="with-side aside-end">
+  <div><%- include('../partials/booking-detail', { b: b, adminView: true }) %></div>
+  <aside>
+    <div class="card mb"><h3><%= t('admin.customer') %></h3>
+      <p><a href="/admin/customers/<%= b.user_id %>"><%= b.full_name %></a><br><span class="small" dir="ltr"><%= b.email %></span><br><span class="small" dir="ltr"><%= b.phone || '' %></span></p></div>
+    <% if (b.status !== 'cancelled') { %>
+    <form class="card mb" method="post" action="/admin/bookings/<%= b.id %>/status">
+      <%- include('../partials/hidden') %>
+      <h3><%= t('admin.changeStatus') %></h3>
+      <div class="field"><select name="status"><% ['pending','confirmed','completed'].forEach(function (s) { %><option value="<%= s %>" <%= b.status === s ? 'selected' : '' %>><%= t('status.' + s) %></option><% }) %></select></div>
+      <button class="btn block"><%= t('common.save') %></button>
+    </form>
+    <% if (['pending','confirmed'].includes(b.status)) { %>
+    <form class="card" method="post" action="/admin/bookings/<%= b.id %>/status" data-confirm="<%= t('booking.cancelConfirm') %>">
+      <%- include('../partials/hidden') %><input type="hidden" name="status" value="cancelled">
+      <h3><%= t('booking.cancel') %></h3>
+      <p class="small muted"><%= t('admin.policySuggests', { p: cq.allowed ? cq.refundPercent : 0 }) %></p>
+      <div class="field"><label><%= t('admin.refundPercent') %></label><input type="number" min="0" max="100" name="refund_percent" value="<%= cq.allowed ? cq.refundPercent : 0 %>"></div>
+      <div class="field"><label><%= t('booking.cancelReason') %></label><input name="reason" maxlength="300"></div>
+      <button class="btn danger block"><%= t('booking.cancel') %></button>
+    </form>
+    <% } %>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/admin-end') %>

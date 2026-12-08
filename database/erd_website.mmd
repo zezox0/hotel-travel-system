@@ -1,0 +1,76 @@
+erDiagram
+  USERS ||--o{ BOOKINGS : "makes"
+  USERS ||--o{ AUDIT_LOGS : "performs"
+  HOTELS ||--o{ HOTEL_IMAGES : "has"
+  HOTELS ||--o{ ROOMS : "contains"
+  ROOMS ||--o{ HOTEL_BOOKINGS : "reserved in"
+  TRIPS ||--o{ TRIP_SCHEDULES : "runs on"
+  TRIP_SCHEDULES ||--o{ TRIP_BOOKINGS : "reserved in"
+  BOOKINGS ||--o| HOTEL_BOOKINGS : "is a"
+  BOOKINGS ||--o| TRIP_BOOKINGS : "is a"
+  BOOKINGS ||--o{ PAYMENTS : "paid by / refunded"
+  USERS { int id PK
+    text full_name
+    text email UK
+    text password_hash
+    text role "customer|admin"
+    text preferred_lang
+    int is_active }
+  HOTELS { int id PK
+    text name_ar
+    text name_en
+    text city_ar
+    text city_en
+    int stars
+    text amenities }
+  HOTEL_IMAGES { int id PK
+    int hotel_id FK
+    text image_url }
+  ROOMS { int id PK
+    int hotel_id FK
+    text room_type
+    int capacity
+    real price_per_night
+    int total_units }
+  TRIPS { int id PK
+    text title_ar
+    text title_en
+    int duration_days
+    real price_per_person }
+  TRIP_SCHEDULES { int id PK
+    int trip_id FK
+    text departure_date
+    text return_date
+    int capacity
+    real price_override
+    text status }
+  BOOKINGS { int id PK
+    text booking_code UK
+    int user_id FK
+    text booking_type
+    text status
+    real total_amount
+    text start_date }
+  HOTEL_BOOKINGS { int booking_id PK,FK
+    int room_id FK
+    text check_in
+    text check_out
+    int rooms_count
+    int guests }
+  TRIP_BOOKINGS { int booking_id PK,FK
+    int schedule_id FK
+    int travelers }
+  PAYMENTS { int id PK
+    int booking_id FK
+    text kind "payment|refund"
+    real amount
+    text method
+    text status
+    text card_last4 }
+  CANCELLATION_POLICIES { int id PK
+    text booking_type
+    int min_hours_before
+    int refund_percent }
+  AUDIT_LOGS { int id PK
+    int user_id FK
+    text action }

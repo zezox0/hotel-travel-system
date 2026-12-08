@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="auth">
+    <div class="card">
+      <h1><%= t('auth.resetTitle') %></h1>
+      <% if (typeof error !== 'undefined') { %><div class="alert danger"><%= error %></div><% } %>
+      <form method="post" action="/reset-password/<%= token %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('account.newPassword') %></label><input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+          <div class="small muted"><%= t('auth.passwordHint') %></div></div>
+        <div class="field"><label><%= t('auth.password2') %></label><input type="password" name="password2" required minlength="8" maxlength="72" autocomplete="new-password"></div>
+        <button class="btn block"><%= t('auth.resetTitle') %></button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('../partials/admin-start') %>
+<h1><%= t('admin.customers') %></h1>
+<form class="row mb"><input name="q" value="<%= q %>" placeholder="<%= t('admin.searchUsers') %>" style="max-width:300px"><button class="btn ghost"><%= t('search.search') %></button></form>
+<div class="card p0"><div class="table-wrap"><table>
+  <tr><th>#</th><th><%= t('auth.fullName') %></th><th><%= t('auth.email') %></th><th><%= t('auth.phone') %></th><th><%= t('admin.role') %></th><th><%= t('admin.bookings') %></th><th><%= t('admin.spent') %></th><th><%= t('common.status') %></th><th></th></tr>
+  <% users.forEach(function (u) { %>
+  <tr><td><%= u.id %></td><td><strong><%= u.full_name %></strong></td><td dir="ltr" style="text-align:start"><%= u.email %></td><td dir="ltr" style="text-align:start"><%= u.phone || '—' %></td>
+    <td><span class="badge <%= u.role === 'admin' ? 'admin' : '' %>"><%= t('role.' + u.role) %></span></td><td><%= u.bookings %></td><td><%= money(u.spent) %></td>
+    <td><span class="badge <%= u.is_active ? 'open' : 'closed' %>"><%= u.is_active ? t('common.active') : t('common.inactive') %></span></td>
+    <td><a class="btn sm outline" href="/admin/customers/<%= u.id %>"><%= t('common.details') %></a></td></tr>
+  <% }) %>
+</table></div></div>
+<%- include('../partials/pager') %>
+<%- include('../partials/admin-end') %>

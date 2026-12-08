@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<div class="container mt">
+  <%- include('partials/flash') %>
+  <div class="row between mb">
+    <div><h1 style="margin:0"><%= loc(trip,'title') %></h1>
+      <div class="small muted">📍 <%= loc(trip,'destination') %> · 🕒 <%= trip.duration_days %> <%= t('common.days') %></div></div>
+    <a class="btn ghost" href="/trips"><%= t('common.back') %></a>
+  </div>
+  <div class="with-side aside-end">
+    <div>
+      <div class="thumb mb" style="border-radius:var(--radius);aspect-ratio:16/8"><% if (trip.image_url) { %><img src="<%= trip.image_url %>" alt=""><% } %></div>
+      <div class="card mb">
+        <h2><%= t('trip.about') %></h2>
+        <p><%= loc(trip,'description') %></p>
+        <% if (loc(trip,'includes')) { %><h3><%= t('trip.includes') %></h3>
+          <div class="chips"><% loc(trip,'includes').split(/[,،]/).forEach(function (x) { %><span class="chip">✔ <%= x.trim() %></span><% }) %></div><% } %>
+      </div>
+      <div class="card p0">
+        <div style="padding:16px 20px 0"><h2><%= t('trip.schedules') %></h2></div>
+        <div class="table-wrap"><table>
+          <tr><th><%= t('trip.departure') %></th><th><%= t('trip.return') %></th><th><%= t('trip.price') %></th><th><%= t('trip.seatsLeft') %></th></tr>
+          <% schedules.forEach(function (s) { %>
+          <tr><td><%= fmtDate(s.departure_date) %></td><td><%= fmtDate(s.return_date) %></td><td><%= money(s.price) %></td>
+              <td><% if (s.seatsLeft) { %><%= s.seatsLeft %><% } else { %><span class="badge cancelled"><%= t('hotel.soldOut') %></span><% } %></td></tr>
+          <% }) %>
+          <% if (!schedules.length) { %><tr><td colspan="4" class="empty"><%= t('trip.noSchedules') %></td></tr><% } %>
+        </table></div>
+      </div>
+    </div>
+    <aside class="summary">
+      <form class="card" method="post" action="/trips/book" data-trip>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h3><%= t('trip.bookTrip') %></h3>
+        <div class="price mb"><%= money(trip.price_per_person) %> <span class="small muted">/ <%= t('trip.perPerson') %></span></div>
+        <div class="field"><label><%= t('trip.chooseDate') %></label>
+          <select name="scheduleId" required>
+            <% schedules.filter(function (s) { return s.seatsLeft > 0; }).forEach(function (s) { %>
+            <option value="<%= s.id %>" data-price="<%= s.price %>" data-seats="<%= s.seatsLeft %>"><%= fmtDate(s.departure_date) %> — <%= money(s.price) %> (<%= s.seatsLeft %> <%= t('trip.seats') %>)</option>
+            <% }) %>
+          </select></div>
+        <div class="field"><label><%= t('trip.travelers') %></label><input type="number" name="travelers" min="1" max="20" value="1" required></div>
+        <div class="field"><label><%= t('booking.notes') %></label><textarea name="notes" maxlength="500" style="min-height:60px"></textarea></div>
+        <p><%= t('booking.total') %>: <strong class="price"><span data-total>0</span></strong></p>
+        <button class="btn block" <%= schedules.some(function (s) { return s.seatsLeft > 0; }) ? '' : 'disabled' %>><%= t('booking.bookNow') %></button>
+        <% if (!currentUser) { %><p class="small muted center"><%= t('booking.loginNote') %></p><% } %>
+      </form>
+      <%- include('partials/policy') %>
+    </aside>
+  </div>
+</div>
+<%- include('partials/footer') %>

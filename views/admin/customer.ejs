@@ -1,0 +1,19 @@
+<%- include('../partials/admin-start') %>
+<div class="row between"><h1><%= u.full_name %></h1><a class="btn ghost" href="/admin/customers"><%= t('common.back') %></a></div>
+<div class="grid g2 mb">
+  <div class="card"><dl class="kv">
+    <dt><%= t('auth.email') %></dt><dd dir="ltr" style="text-align:start"><%= u.email %></dd>
+    <dt><%= t('auth.phone') %></dt><dd dir="ltr" style="text-align:start"><%= u.phone || '—' %></dd>
+    <dt><%= t('admin.registered') %></dt><dd><%= fmtDate(u.created_at) %></dd>
+    <dt><%= t('admin.lastLogin') %></dt><dd><%= fmtDate(u.last_login_at) %></dd>
+  </dl></div>
+  <form class="card" method="post" action="/admin/customers/<%= u.id %>">
+    <%- include('../partials/hidden') %>
+    <div class="field"><label><%= t('admin.role') %></label><select name="role"><option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>><%= t('role.customer') %></option><option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>><%= t('role.admin') %></option></select></div>
+    <label class="check mb"><input type="checkbox" name="is_active" value="1" <%= u.is_active ? 'checked' : '' %>> <%= t('admin.accountActive') %></label>
+    <button class="btn" <%= u.id === currentUser.id ? 'disabled' : '' %>><%= t('common.save') %></button>
+  </form>
+</div>
+<h2><%= t('admin.bookings') %></h2>
+<%- include('../partials/booking-table', { bookings: bookings }) %>
+<%- include('../partials/admin-end') %>

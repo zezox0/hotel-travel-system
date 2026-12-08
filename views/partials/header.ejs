@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? title + ' | ' : '' %><%= t('app.name') %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="container">
+    <a class="logo" href="/"><span>✈</span><%= t('app.name') %></a>
+    <button class="menu-toggle" type="button" aria-label="menu">☰</button>
+    <nav class="nav">
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>"><%= t('nav.home') %></a>
+      <a href="/hotels" class="<%= path.startsWith('/hotels') ? 'active' : '' %>"><%= t('nav.hotels') %></a>
+      <a href="/trips" class="<%= path.startsWith('/trips') ? 'active' : '' %>"><%= t('nav.trips') %></a>
+      <% if (currentUser) { %>
+        <a href="/account" class="push <%= path.startsWith('/account') && path !== '/account/profile' ? 'active' : '' %>"><%= t('nav.myBookings') %></a>
+        <a href="/account/profile" class="<%= path === '/account/profile' ? 'active' : '' %>">👤 <%= currentUser.full_name.split(' ')[0] %></a>
+        <% if (currentUser.role === 'admin') { %><a href="/admin" class="<%= path.startsWith('/admin') ? 'active' : '' %>">⚙ <%= t('nav.admin') %></a><% } %>
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm"><%= t('nav.logout') %></button></form>
+      <% } else { %>
+        <a href="/login" class="push"><%= t('auth.login') %></a>
+        <a href="/register" class="btn sm"><%= t('auth.register') %></a>
+      <% } %>
+      <a href="<%= langUrl(otherLang) %>" class="btn outline sm">🌐 <%= otherLang === 'ar' ? 'العربية' : 'English' %></a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,69 @@
+<%- include('partials/header') %>
+<div class="container mt">
+  <%- include('partials/flash') %>
+  <div class="row between mb">
+    <div>
+      <h1 style="margin:0"><%= loc(hotel,'name') %></h1>
+      <div class="row small muted"><%- include('partials/stars', { n: hotel.stars }) %> <span>📍 <%= loc(hotel,'city') %> — <%= hotel.address %></span></div>
+    </div>
+    <a class="btn ghost" href="/hotels"><%= t('common.back') %></a>
+  </div>
+  <div class="gallery mb">
+    <div class="thumb main"><% if (hotel.image_url) { %><img src="<%= hotel.image_url %>" alt=""><% } %></div>
+    <% images.slice(0, 2).forEach(function (im) { %><div class="thumb"><img src="<%= im.image_url %>" alt="" loading="lazy"></div><% }) %>
+    <% for (let i = images.length; i < 2; i++) { %><div class="thumb"></div><% } %>
+  </div>
+  <div class="with-side aside-end">
+    <div>
+      <div class="card mb">
+        <h2><%= t('hotel.about') %></h2>
+        <p><%= loc(hotel,'description') %></p>
+        <% if (hotel.amenities) { %><div class="chips"><% hotel.amenities.split(',').filter(Boolean).forEach(function (a) { %><span class="chip"><%= t('amenity.' + a) %></span><% }) %></div><% } %>
+      </div>
+      <h2><%= t('hotel.rooms') %></h2>
+      <% if (!nights) { %><div class="alert info"><%= t('hotel.pickDates') %></div><% } %>
+      <% rooms.forEach(function (r) { %>
+      <div class="room">
+        <div class="thumb"><% if (r.image_url) { %><img src="<%= r.image_url %>" alt="" loading="lazy"><% } %></div>
+        <div>
+          <h3 style="margin:0"><%= loc(r,'name') %> <span class="badge"><%= t('roomType.' + r.room_type) %></span></h3>
+          <div class="small muted">👥 <%= t('hotel.capacity', { n: r.capacity }) %></div>
+          <p class="small" style="margin:4px 0"><%= loc(r,'description') %></p>
+          <div class="price"><%= money(r.price_per_night) %> <span class="small muted">/ <%= t('hotel.night') %></span></div>
+          <% if (nights) { %><div class="small"><%= r.available > 0 ? t('hotel.available', { n: r.available }) : '' %><% if (!r.available) { %><span class="badge cancelled"><%= t('hotel.soldOut') %></span><% } %></div><% } %>
+        </div>
+        <div style="min-width:200px">
+          <% if (nights && r.available > 0) { %>
+          <form method="post" action="/hotels/book">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="roomId" value="<%= r.id %>">
+            <input type="hidden" name="checkIn" value="<%= f.checkIn %>">
+            <input type="hidden" name="checkOut" value="<%= f.checkOut %>">
+            <div class="row" style="flex-wrap:nowrap">
+              <div class="field"><label class="small"><%= t('booking.rooms') %></label><input type="number" name="roomsCount" min="1" max="<%= Math.min(r.available, 10) %>" value="1" required></div>
+              <div class="field"><label class="small"><%= t('booking.guests') %></label><input type="number" name="guests" min="1" max="<%= r.capacity * Math.min(r.available, 10) %>" value="<%= Math.min(+f.guests || r.capacity, r.capacity * Math.min(r.available, 10)) %>" required></div>
+            </div>
+            <div class="small mb"><%= t('booking.totalFor', { n: nights }) %>: <strong><%= money(r.price_per_night * nights) %></strong> × <%= t('booking.rooms') %></div>
+            <button class="btn block"><%= t('booking.bookNow') %></button>
+          </form>
+          <% } else if (!nights) { %>
+            <a href="#dates" class="btn outline block"><%= t('hotel.checkAvailability') %></a>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <aside class="summary">
+      <form class="card" method="get" id="dates">
+        <h3><%= t('hotel.yourStay') %></h3>
+        <div class="field"><label><%= t('booking.checkIn') %></label><input type="date" name="checkIn" value="<%= f.checkIn %>" required></div>
+        <div class="field"><label><%= t('booking.checkOut') %></label><input type="date" name="checkOut" value="<%= f.checkOut %>" required></div>
+        <div class="field"><label><%= t('booking.guests') %></label><input type="number" name="guests" min="1" value="<%= f.guests || 2 %>"></div>
+        <% if (nights) { %><p class="small"><%= t('booking.nights', { n: nights }) %></p><% } %>
+        <button class="btn block"><%= t('hotel.checkAvailability') %></button>
+      </form>
+      <%- include('partials/policy') %>
+    </aside>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<div class="container mt">
+  <%- include('partials/flash') %>
+  <h1><%= t('nav.hotels') %></h1>
+  <div class="with-side">
+    <form class="card" method="get">
+      <div class="field"><label><%= t('search.keyword') %></label><input name="q" value="<%= f.q %>"></div>
+      <div class="field"><label><%= t('search.city') %></label>
+        <select name="city"><option value=""><%= t('search.anyCity') %></option>
+        <% cities.forEach(function (c) { %><option value="<%= c.city_en %>" <%= f.city === c.city_en || f.city === c.city_ar ? 'selected' : '' %>><%= loc(c,'city') %></option><% }) %></select></div>
+      <div class="field"><label><%= t('booking.checkIn') %></label><input type="date" name="checkIn" value="<%= f.checkIn %>"></div>
+      <div class="field"><label><%= t('booking.checkOut') %></label><input type="date" name="checkOut" value="<%= f.checkOut %>"></div>
+      <div class="field"><label><%= t('booking.guests') %></label><input type="number" min="1" max="40" name="guests" value="<%= f.guests %>"></div>
+      <div class="field"><label><%= t('search.minStars') %></label>
+        <select name="stars"><option value=""><%= t('search.any') %></option><% [3,4,5].forEach(function (s) { %><option value="<%= s %>" <%= +f.stars === s ? 'selected' : '' %>><%= s %>+ ★</option><% }) %></select></div>
+      <div class="field"><label><%= t('search.maxPrice') %></label><input type="number" min="0" name="maxPrice" value="<%= f.maxPrice %>"></div>
+      <div class="field"><label><%= t('search.sort') %></label>
+        <select name="sort">
+          <% [['stars','sort.stars'],['price','sort.priceAsc'],['price_desc','sort.priceDesc'],['name','sort.name']].forEach(function (o) { %>
+          <option value="<%= o[0] %>" <%= f.sort === o[0] ? 'selected' : '' %>><%= t(o[1]) %></option><% }) %>
+        </select></div>
+      <button class="btn block">🔍 <%= t('search.search') %></button>
+      <a href="/hotels" class="btn ghost block mt"><%= t('search.reset') %></a>
+    </form>
+    <div>
+      <p class="muted"><%= t('search.results', { n: hotels.length }) %></p>
+      <% if (!hotels.length) { %><div class="card empty"><%= t('search.noResults') %></div><% } %>
+      <div class="grid g3">
+        <% const qs = f.checkIn && f.checkOut ? 'checkIn=' + encodeURIComponent(f.checkIn) + '&checkOut=' + encodeURIComponent(f.checkOut) + '&guests=' + encodeURIComponent(f.guests) : ''; %>
+        <% hotels.forEach(function (h) { %><%- include('partials/hotel-card', { h: h, qs: qs }) %><% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

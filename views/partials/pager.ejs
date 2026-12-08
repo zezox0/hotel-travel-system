@@ -1,0 +1,7 @@
+<% if (pages > 1) { %>
+<div class="pager">
+  <% for (let i = 1; i <= pages; i++) { const u = new URLSearchParams(query); u.set('page', i); %>
+    <% if (i === page) { %><span><%= i %></span><% } else { %><a href="?<%= u.toString() %>"><%= i %></a><% } %>
+  <% } %>
+</div>
+<% } %>

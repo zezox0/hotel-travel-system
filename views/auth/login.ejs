@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="auth">
+    <%- include('../partials/flash') %>
+    <div class="card">
+      <h1><%= t('auth.login') %></h1>
+      <% if (typeof error !== 'undefined') { %><div class="alert danger"><%= error %></div><% } %>
+      <form method="post" action="/login" autocomplete="on">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('auth.email') %></label><input type="email" name="email" value="<%= email %>" required autofocus></div>
+        <div class="field"><label><%= t('auth.password') %></label><input type="password" name="password" required autocomplete="current-password"></div>
+        <p class="small" style="margin-top:-.25rem"><a href="/forgot-password"><%= t('auth.forgot') %></a></p>
+        <button class="btn block"><%= t('auth.login') %></button>
+      </form>
+      <p class="center small mt"><%= t('auth.noAccount') %> <a href="/register"><%= t('auth.register') %></a></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="container">
+    <h1><%= t('home.heroTitle') %></h1>
+    <p><%= t('home.heroText') %></p>
+  </div>
+</section>
+<div class="container">
+  <div class="searchbox">
+    <div class="tabs">
+      <button type="button" class="active" data-tab="h">🏨 <%= t('nav.hotels') %></button>
+      <button type="button" data-tab="t">✈ <%= t('nav.trips') %></button>
+    </div>
+    <form action="/hotels" data-pane="h" class="searchgrid">
+      <div class="field"><label><%= t('search.city') %></label>
+        <select name="city"><option value=""><%= t('search.anyCity') %></option>
+        <% cities.forEach(function (c) { %><option value="<%= c.city_en %>"><%= loc(c,'city') %></option><% }) %></select></div>
+      <div class="field"><label><%= t('booking.checkIn') %></label><input type="date" name="checkIn"></div>
+      <div class="field"><label><%= t('booking.checkOut') %></label><input type="date" name="checkOut"></div>
+      <div class="field"><label><%= t('booking.guests') %></label><input type="number" name="guests" min="1" max="20" value="2"></div>
+      <button class="btn">🔍 <%= t('search.search') %></button>
+    </form>
+    <form action="/trips" data-pane="t" class="searchgrid hidden">
+      <div class="field"><label><%= t('search.destination') %></label><input name="q" placeholder="<%= t('search.destinationPh') %>"></div>
+      <div class="field"><label><%= t('search.from') %></label><input type="date" name="from"></div>
+      <div class="field"><label><%= t('search.to') %></label><input type="date" name="to"></div>
+      <button class="btn">🔍 <%= t('search.search') %></button>
+    </form>
+  </div>
+  <%- include('partials/flash') %>
+  <section class="block">
+    <div class="section-title"><h2 style="margin:0"><%= t('home.featuredHotels') %></h2><a href="/hotels"><%= t('common.viewAll') %> <%= dir === 'rtl' ? '←' : '→' %></a></div>
+    <div class="grid g3"><% hotels.forEach(function (h) { %><%- include('partials/hotel-card', { h: h }) %><% }) %></div>
+  </section>
+  <section class="block">
+    <div class="section-title"><h2 style="margin:0"><%= t('home.featuredTrips') %></h2><a href="/trips"><%= t('common.viewAll') %> <%= dir === 'rtl' ? '←' : '→' %></a></div>
+    <div class="grid g3"><% trips.forEach(function (tr) { %><%- include('partials/trip-card', { tr: tr }) %><% }) %></div>
+  </section>
+  <section class="block grid g4">
+    <div class="stat"><div class="v">🔒</div><strong><%= t('home.f1') %></strong><div class="l"><%= t('home.f1d') %></div></div>
+    <div class="stat"><div class="v">💳</div><strong><%= t('home.f2') %></strong><div class="l"><%= t('home.f2d') %></div></div>
+    <div class="stat"><div class="v">↩</div><strong><%= t('home.f3') %></strong><div class="l"><%= t('home.f3d') %></div></div>
+    <div class="stat"><div class="v">🌐</div><strong><%= t('home.f4') %></strong><div class="l"><%= t('home.f4d') %></div></div>
+  </section>
+</div>
+<%- include('partials/footer') %>

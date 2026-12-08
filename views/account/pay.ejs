@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="container mt">
+  <%- include('../partials/flash') %>
+  <h1><%= t('pay.title') %></h1>
+  <div class="with-side aside-end">
+    <div class="card">
+      <% if (pendingPayment) { %>
+        <div class="alert warning"><%= t('msg.paymentPending') %></div>
+        <a class="btn" href="/account/bookings/<%= b.id %>"><%= t('common.details') %></a>
+      <% } else { %>
+      <form method="post" action="/account/bookings/<%= b.id %>/pay" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label><%= t('pay.method') %></label>
+        <div class="paymethods mb">
+          <label><input type="radio" name="method" value="card" checked> 💳 <%= t('pay.m.card') %></label>
+          <label><input type="radio" name="method" value="bank_transfer"> 🏦 <%= t('pay.m.bank_transfer') %></label>
+          <label><input type="radio" name="method" value="cash"> 💵 <%= t('pay.m.cash') %></label>
+        </div>
+        <div data-card-fields>
+          <div class="field"><label><%= t('pay.cardName') %></label><input name="card_name" required maxlength="80"></div>
+          <div class="field"><label><%= t('pay.cardNumber') %></label><input name="card_number" inputmode="numeric" dir="ltr" placeholder="4242 4242 4242 4242" required></div>
+          <div class="form-grid">
+            <div class="field"><label><%= t('pay.expiry') %></label><input name="card_expiry" dir="ltr" placeholder="MM/YY" required></div>
+            <div class="field"><label>CVV</label><input name="card_cvv" inputmode="numeric" dir="ltr" maxlength="4" required></div>
+          </div>
+          <p class="small muted">🔒 <%= t('pay.secureNote') %></p>
+        </div>
+        <button class="btn accent block"><%= t('pay.pay') %> <%= money(b.balance) %></button>
+      </form>
+      <% } %>
+    </div>
+    <aside class="card">
+      <h3><%= t('booking.summary') %></h3>
+      <p><%- include('../partials/booking-title', { b: b }) %></p>
+      <p class="small muted" dir="ltr" style="text-align:start"><%= b.booking_code %></p>
+      <p><%= t('booking.total') %>: <strong><%= money(b.total_amount) %></strong></p>
+      <p><%= t('pay.balance') %>: <strong class="price"><%= money(b.balance) %></strong></p>
+      <p class="small muted"><%= t('pay.laterNote') %></p>
+      <a href="/account/bookings/<%= b.id %>" class="btn ghost block"><%= t('pay.later') %></a>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

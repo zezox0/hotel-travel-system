@@ -1,0 +1,17 @@
+<%- include('../partials/admin-start') %>
+<div class="row between"><h1><%= t('admin.hotels') %></h1><a class="btn" href="/admin/hotels/new">＋ <%= t('admin.addHotel') %></a></div>
+<form class="row mb"><input name="q" value="<%= q %>" placeholder="<%= t('search.keyword') %>" style="max-width:300px"><button class="btn ghost"><%= t('search.search') %></button></form>
+<div class="card p0"><div class="table-wrap"><table>
+  <tr><th>#</th><th><%= t('admin.name') %></th><th><%= t('search.city') %></th><th><%= t('admin.stars') %></th><th><%= t('hotel.rooms') %></th><th><%= t('hotel.from') %></th><th><%= t('common.status') %></th><th></th></tr>
+  <% hotels.forEach(function (h) { %>
+  <tr><td><%= h.id %></td><td><strong><%= loc(h,'name') %></strong></td><td><%= loc(h,'city') %></td><td><%- include('../partials/stars', { n: h.stars }) %></td>
+    <td><%= h.room_types %></td><td><%= h.min_price != null ? money(h.min_price) : '—' %></td>
+    <td><span class="badge <%= h.is_active ? 'open' : 'closed' %>"><%= h.is_active ? t('common.active') : t('common.inactive') %></span></td>
+    <td class="row" style="flex-wrap:nowrap">
+      <a class="btn sm" href="/admin/hotels/<%= h.id %>/rooms"><%= t('admin.rooms') %></a>
+      <a class="btn sm outline" href="/admin/hotels/<%= h.id %>/edit"><%= t('common.edit') %></a>
+      <form class="inline-form" method="post" action="/admin/hotels/<%= h.id %>/delete" data-confirm="<%= t('common.confirmDelete') %>"><%- include('../partials/hidden') %><button class="btn sm danger"><%= t('common.delete') %></button></form>
+    </td></tr>
+  <% }) %>
+</table></div></div>
+<%- include('../partials/admin-end') %>

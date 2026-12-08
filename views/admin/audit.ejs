@@ -1,0 +1,10 @@
+<%- include('../partials/admin-start') %>
+<h1><%= t('admin.audit') %></h1>
+<div class="card p0"><div class="table-wrap"><table>
+  <tr><th><%= t('common.date') %></th><th><%= t('admin.user') %></th><th><%= t('admin.action') %></th><th><%= t('admin.entity') %></th><th><%= t('admin.details') %></th><th>IP</th></tr>
+  <% logs.forEach(function (l) { %>
+  <tr><td class="small" dir="ltr"><%= l.created_at %></td><td><%= l.full_name || '—' %></td><td><code><%= l.action %></code></td><td><%= l.entity || '' %> <%= l.entity_id || '' %></td><td class="small"><%= l.details || '' %></td><td class="small" dir="ltr"><%= l.ip_address || '' %></td></tr>
+  <% }) %>
+</table></div></div>
+<%- include('../partials/pager') %>
+<%- include('../partials/admin-end') %>

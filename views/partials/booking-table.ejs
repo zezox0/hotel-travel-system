@@ -1,0 +1,11 @@
+<div class="card p0"><div class="table-wrap"><table>
+  <tr><th><%= t('booking.code') %></th><th><%= t('admin.customer') %></th><th><%= t('admin.item') %></th><th><%= t('common.date') %></th><th><%= t('booking.total') %></th><th><%= t('pay.paid') %></th><th><%= t('common.status') %></th><th></th></tr>
+  <% bookings.forEach(function (b) { %>
+  <tr><td dir="ltr" style="text-align:start"><strong><%= b.booking_code %></strong></td><td><%= b.full_name %><div class="small muted" dir="ltr" style="text-align:start"><%= b.email %></div></td>
+    <td class="small"><%- include('booking-title', { b: b }) %></td><td class="small"><%= fmtDate(b.start_date) %></td>
+    <td><%= money(b.total_amount) %></td><td><%= money(b.paid_amount - b.refunded_amount) %></td>
+    <td><span class="badge <%= b.status %>"><%= t('status.' + b.status) %></span></td>
+    <td><a class="btn sm outline" href="/admin/bookings/<%= b.id %>"><%= t('common.manage') %></a></td></tr>
+  <% }) %>
+  <% if (!bookings.length) { %><tr><td colspan="8" class="empty"><%= t('admin.noData') %></td></tr><% } %>
+</table></div></div>

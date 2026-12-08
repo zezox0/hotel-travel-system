@@ -1,0 +1,29 @@
+<%- include('../partials/admin-start') %>
+<h1><%= t('admin.payments') %></h1>
+<div class="grid g4 mb">
+  <div class="stat"><div class="v"><%= money(sums.paid) %></div><div class="l"><%= t('admin.totalCollected') %></div></div>
+  <div class="stat"><div class="v"><%= money(sums.refunded) %></div><div class="l"><%= t('admin.totalRefunded') %></div></div>
+  <div class="stat"><div class="v"><%= money(sums.paid - sums.refunded) %></div><div class="l"><%= t('admin.netRevenue') %></div></div>
+  <div class="stat"><div class="v"><%= money(sums.pending) %></div><div class="l"><%= t('admin.pendingPayments') %></div></div>
+</div>
+<form class="row mb">
+  <select name="status" style="max-width:180px"><option value=""><%= t('common.status') %>: <%= t('common.all') %></option><% ['pending','paid','failed'].forEach(function (s) { %><option value="<%= s %>" <%= f.status === s ? 'selected' : '' %>><%= t('pstatus.' + s) %></option><% }) %></select>
+  <select name="method" style="max-width:180px"><option value=""><%= t('pay.method') %>: <%= t('common.all') %></option><% ['card','bank_transfer','cash'].forEach(function (m) { %><option value="<%= m %>" <%= f.method === m ? 'selected' : '' %>><%= t('pay.m.' + m) %></option><% }) %></select>
+  <select name="kind" style="max-width:180px"><option value=""><%= t('pay.type') %>: <%= t('common.all') %></option><% ['payment','refund'].forEach(function (k) { %><option value="<%= k %>" <%= f.kind === k ? 'selected' : '' %>><%= t('pay.kind.' + k) %></option><% }) %></select>
+  <button class="btn ghost"><%= t('search.search') %></button>
+</form>
+<div class="card p0"><div class="table-wrap"><table>
+  <tr><th><%= t('pay.ref') %></th><th><%= t('booking.code') %></th><th><%= t('admin.customer') %></th><th><%= t('pay.type') %></th><th><%= t('pay.method') %></th><th><%= t('pay.amount') %></th><th><%= t('common.status') %></th><th><%= t('common.date') %></th><th></th></tr>
+  <% payments.forEach(function (p) { %>
+  <tr><td dir="ltr" class="small"><%= p.transaction_ref %></td><td><a href="/admin/bookings/<%= p.booking_id %>" dir="ltr"><%= p.booking_code %></a></td><td><%= p.full_name %></td>
+    <td><span class="badge <%= p.kind %>"><%= t('pay.kind.' + p.kind) %></span></td><td><%= t('pay.m.' + p.method) %><%= p.card_last4 ? ' •••• ' + p.card_last4 : '' %></td>
+    <td><%= money(p.amount) %></td><td><span class="badge <%= p.status %>"><%= t('pstatus.' + p.status) %></span></td><td class="small"><%= fmtDate(p.paid_at || p.created_at) %></td>
+    <td class="row" style="flex-wrap:nowrap"><% if (p.status === 'pending') { %>
+      <form class="inline-form" method="post" action="/admin/payments/<%= p.id %>/confirm"><%- include('../partials/hidden') %><button class="btn ok sm"><%= t('admin.confirmPayment') %></button></form>
+      <form class="inline-form" method="post" action="/admin/payments/<%= p.id %>/reject"><%- include('../partials/hidden') %><button class="btn danger sm"><%= t('admin.reject') %></button></form>
+    <% } %></td></tr>
+  <% }) %>
+  <% if (!payments.length) { %><tr><td colspan="9" class="empty"><%= t('admin.noData') %></td></tr><% } %>
+</table></div></div>
+<%- include('../partials/pager') %>
+<%- include('../partials/admin-end') %>

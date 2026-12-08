@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="auth">
+    <div class="card">
+      <h1><%= t('auth.register') %></h1>
+      <% if (typeof errors !== 'undefined') { %><div class="alert danger"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+      <form method="post" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('auth.fullName') %></label><input name="full_name" value="<%= v.full_name || '' %>" required minlength="3" maxlength="100"></div>
+        <div class="field"><label><%= t('auth.email') %></label><input type="email" name="email" value="<%= v.email || '' %>" required></div>
+        <div class="field"><label><%= t('auth.phone') %></label><input type="tel" name="phone" value="<%= v.phone || '' %>" dir="ltr"></div>
+        <div class="field"><label><%= t('auth.password') %></label><input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+          <div class="small muted"><%= t('auth.passwordHint') %></div></div>
+        <div class="field"><label><%= t('auth.password2') %></label><input type="password" name="password2" required minlength="8" maxlength="72" autocomplete="new-password"></div>
+        <button class="btn block"><%= t('auth.createAccount') %></button>
+      </form>
+      <p class="center small mt"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.login') %></a></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

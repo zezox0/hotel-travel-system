@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="auth">
+    <%- include('../partials/flash') %>
+    <div class="card">
+      <h1><%= t('auth.forgot') %></h1>
+      <p class="small muted"><%= t('auth.forgotIntro') %></p>
+      <form method="post" action="/forgot-password">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('auth.email') %></label><input type="email" name="email" required maxlength="150" autofocus></div>
+        <button class="btn block"><%= t('auth.sendLink') %></button>
+      </form>
+      <p class="center small mt"><a href="/login"><%= t('auth.login') %></a></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

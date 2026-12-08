@@ -1,0 +1,13 @@
+<%- include('../partials/admin-start') %>
+<h1><%= t('admin.bookings') %></h1>
+<form class="card mb searchgrid">
+  <div class="field"><label><%= t('search.keyword') %></label><input name="q" value="<%= f.q %>" placeholder="<%= t('admin.searchBookings') %>"></div>
+  <div class="field"><label><%= t('common.type') %></label><select name="type"><option value=""><%= t('common.all') %></option><option value="hotel" <%= f.type === 'hotel' ? 'selected' : '' %>><%= t('type.hotel') %></option><option value="trip" <%= f.type === 'trip' ? 'selected' : '' %>><%= t('type.trip') %></option></select></div>
+  <div class="field"><label><%= t('common.status') %></label><select name="status"><option value=""><%= t('common.all') %></option><% ['pending','confirmed','completed','cancelled'].forEach(function (s) { %><option value="<%= s %>" <%= f.status === s ? 'selected' : '' %>><%= t('status.' + s) %></option><% }) %></select></div>
+  <div class="field"><label><%= t('search.from') %></label><input type="date" name="from" value="<%= f.from %>"></div>
+  <div class="field"><label><%= t('search.to') %></label><input type="date" name="to" value="<%= f.to %>"></div>
+  <button class="btn"><%= t('search.search') %></button>
+</form>
+<%- include('../partials/booking-table', { bookings: bookings }) %>
+<%- include('../partials/pager') %>
+<%- include('../partials/admin-end') %>

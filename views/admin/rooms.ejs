@@ -1,0 +1,31 @@
+<%- include('../partials/admin-start') %>
+<div class="row between"><h1><%= t('admin.rooms') %> — <%= loc(hotel,'name') %></h1><a class="btn ghost" href="/admin/hotels"><%= t('common.back') %></a></div>
+<div class="card p0 mb"><div class="table-wrap"><table>
+  <tr><th><%= t('admin.name') %></th><th><%= t('common.type') %></th><th><%= t('admin.capacity') %></th><th><%= t('admin.pricePerNight') %></th><th><%= t('admin.units') %></th><th><%= t('common.status') %></th><th></th></tr>
+  <% rooms.forEach(function (x) { %>
+  <tr><td><strong><%= loc(x,'name') %></strong></td><td><%= t('roomType.' + x.room_type) %></td><td><%= x.capacity %></td><td><%= money(x.price_per_night) %></td><td><%= x.total_units %></td>
+    <td><span class="badge <%= x.is_active ? 'open' : 'closed' %>"><%= x.is_active ? t('common.active') : t('common.inactive') %></span></td>
+    <td class="row" style="flex-wrap:nowrap"><a class="btn sm outline" href="?edit=<%= x.id %>#form"><%= t('common.edit') %></a>
+      <form class="inline-form" method="post" action="/admin/hotels/<%= hotel.id %>/rooms/<%= x.id %>/delete" data-confirm="<%= t('common.confirmDelete') %>"><%- include('../partials/hidden') %><button class="btn sm danger"><%= t('common.delete') %></button></form></td></tr>
+  <% }) %>
+  <% if (!rooms.length) { %><tr><td colspan="7" class="empty"><%= t('admin.noData') %></td></tr><% } %>
+</table></div></div>
+<form class="card" id="form" method="post" action="/admin/hotels/<%= hotel.id %>/rooms" enctype="multipart/form-data">
+  <%- include('../partials/hidden') %>
+  <% if (r.id) { %><input type="hidden" name="room_id" value="<%= r.id %>"><% } %>
+  <h3><%= r.id ? t('admin.editRoom') : t('admin.addRoom') %></h3>
+  <div class="form-grid">
+    <div class="field"><label><%= t('admin.nameAr') %> *</label><input name="name_ar" value="<%= r.name_ar || '' %>" required dir="rtl"></div>
+    <div class="field"><label><%= t('admin.nameEn') %> *</label><input name="name_en" value="<%= r.name_en || '' %>" required dir="ltr"></div>
+    <div class="field"><label><%= t('common.type') %></label><select name="room_type"><% ['single','double','triple','suite','family'].forEach(function (rt) { %><option value="<%= rt %>" <%= r.room_type === rt ? 'selected' : '' %>><%= t('roomType.' + rt) %></option><% }) %></select></div>
+    <div class="field"><label><%= t('admin.capacity') %> *</label><input type="number" min="1" name="capacity" value="<%= r.capacity %>" required></div>
+    <div class="field"><label><%= t('admin.pricePerNight') %> *</label><input type="number" min="0" step="0.01" name="price_per_night" value="<%= r.price_per_night ?? '' %>" required></div>
+    <div class="field"><label><%= t('admin.units') %> *</label><input type="number" min="0" name="total_units" value="<%= r.total_units %>" required></div>
+    <div class="field"><label><%= t('admin.descAr') %></label><input name="description_ar" value="<%= r.description_ar || '' %>" dir="rtl"></div>
+    <div class="field"><label><%= t('admin.descEn') %></label><input name="description_en" value="<%= r.description_en || '' %>" dir="ltr"></div>
+    <div class="field"><label><%= t('admin.mainImage') %></label><input type="file" name="image" accept="image/*"><input name="image_url" class="mt" value="<%= r.image_url || '' %>" placeholder="<%= t('admin.orUrl') %>" dir="ltr"></div>
+  </div>
+  <label class="check mb"><input type="checkbox" name="is_active" value="1" <%= r.is_active ? 'checked' : '' %>> <%= t('common.active') %></label>
+  <div class="row"><button class="btn"><%= t('common.save') %></button><% if (r.id) { %><a class="btn ghost" href="/admin/hotels/<%= hotel.id %>/rooms"><%= t('common.cancel') %></a><% } %></div>
+</form>
+<%- include('../partials/admin-end') %>

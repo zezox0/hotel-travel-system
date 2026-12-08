@@ -1,0 +1,9 @@
+<a class="item" href="/trips/<%= tr.id %>" style="color:inherit;text-decoration:none">
+  <div class="thumb"><% if (tr.image_url) { %><img src="<%= tr.image_url %>" alt="<%= loc(tr,'title') %>" loading="lazy"><% } %><span class="tag">🕒 <%= tr.duration_days %> <%= t('common.days') %></span></div>
+  <div class="body">
+    <h3 style="margin:0"><%= loc(tr,'title') %></h3>
+    <div class="small muted">📍 <%= loc(tr,'destination') %><% if (tr.next_date) { %> · 📅 <%= fmtDate(tr.next_date) %><% } %></div>
+    <p class="muted small" style="margin:0"><%= (loc(tr,'description') || '').slice(0, 90) %>…</p>
+    <div class="foot"><span class="small muted"><%= t('trip.perPerson') %></span><span class="price"><%= money(tr.price_per_person) %></span></div>
+  </div>
+</a>

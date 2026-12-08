@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<div class="container mt">
+  <%- include('../partials/flash') %>
+  <div class="row between mb"><h1 style="margin:0"><%= t('booking.details') %></h1><a class="btn ghost" href="/account"><%= t('common.back') %></a></div>
+  <div class="with-side aside-end">
+    <div><%- include('../partials/booking-detail', { b: b }) %></div>
+    <aside>
+      <% if (b.balance > 0 && ['pending','confirmed'].includes(b.status)) { %>
+        <div class="card mb"><h3><%= t('pay.title') %></h3>
+          <% if (b.payments.some(function (p) { return p.kind === 'payment' && p.status === 'pending'; })) { %>
+            <p class="alert warning"><%= t('msg.paymentPending') %></p>
+          <% } else { %>
+            <p><%= t('pay.balance') %>: <strong><%= money(b.balance) %></strong></p>
+            <a class="btn accent block" href="/account/bookings/<%= b.id %>/pay"><%= t('pay.payNow') %></a>
+          <% } %>
+        </div>
+      <% } %>
+      <div class="card">
+        <h3><%= t('booking.cancel') %></h3>
+        <% if (cq.allowed) { %>
+          <p class="small"><%= t('booking.cancelInfo', { p: cq.refundPercent }) %></p>
+          <% if (b.paid_amount > 0) { %><p class="small"><%= t('booking.refundAmount') %>: <strong><%= money(cq.refundAmount) %></strong></p><% } %>
+          <form method="post" action="/account/bookings/<%= b.id %>/cancel" data-confirm="<%= t('booking.cancelConfirm') %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="field"><label><%= t('booking.cancelReason') %></label><input name="reason" maxlength="300"></div>
+            <button class="btn danger block"><%= t('booking.cancel') %></button>
+          </form>
+        <% } else { %><p class="muted small"><%= t('booking.cannotCancel') %></p><% } %>
+      </div>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,39 @@
+<%- include('../partials/admin-start') %>
+<h1><%= t('admin.dashboard') %></h1>
+<div class="grid g4 mb">
+  <div class="stat"><div class="v"><%= money(stats.revenue) %></div><div class="l"><%= t('admin.netRevenue') %></div></div>
+  <div class="stat"><div class="v"><%= stats.bookings %></div><div class="l"><%= t('admin.bookings') %></div></div>
+  <div class="stat"><div class="v"><%= stats.pending %></div><div class="l"><%= t('admin.pendingBookings') %></div></div>
+  <div class="stat"><div class="v"><%= stats.pendingPayments %></div><div class="l"><%= t('admin.pendingPayments') %></div></div>
+  <div class="stat"><div class="v"><%= stats.customers %></div><div class="l"><%= t('admin.customers') %></div></div>
+  <div class="stat"><div class="v"><%= stats.hotels %></div><div class="l"><%= t('admin.hotels') %></div></div>
+  <div class="stat"><div class="v"><%= stats.occupiedToday %> / <%= stats.rooms %></div><div class="l"><%= t('admin.occupancyToday') %></div></div>
+  <div class="stat"><div class="v"><%= stats.trips %></div><div class="l"><%= t('admin.trips') %></div></div>
+</div>
+<div class="grid g2 mb">
+  <div class="card">
+    <h3><%= t('admin.monthlyRevenue') %></h3>
+    <% const max = Math.max(1, ...monthly.map(function (m) { return m.total; })); %>
+    <% if (!monthly.length) { %><p class="muted"><%= t('admin.noData') %></p><% } %>
+    <div class="bars" style="margin-bottom:24px">
+      <% monthly.forEach(function (m) { %><div style="height:<%= Math.max(2, m.total / max * 100) %>%" title="<%= money(m.total) %>"><span><%= m.m.slice(2) %></span></div><% }) %>
+    </div>
+  </div>
+  <div class="card">
+    <h3><%= t('admin.bookingsByStatus') %></h3>
+    <% byStatus.forEach(function (s) { %>
+      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="badge <%= s.status %>"><%= t('status.' + s.status) %></span><strong><%= s.n %></strong></div>
+    <% }) %>
+  </div>
+</div>
+<div class="card p0">
+  <div class="row between" style="padding:16px 20px 0"><h3><%= t('admin.recentBookings') %></h3><a href="/admin/bookings"><%= t('common.viewAll') %></a></div>
+  <div class="table-wrap"><table>
+    <tr><th><%= t('booking.code') %></th><th><%= t('admin.customer') %></th><th><%= t('common.type') %></th><th><%= t('booking.total') %></th><th><%= t('common.status') %></th><th><%= t('common.date') %></th></tr>
+    <% recent.forEach(function (b) { %>
+    <tr><td><a href="/admin/bookings/<%= b.id %>" dir="ltr"><%= b.booking_code %></a></td><td><%= b.full_name %></td><td><%= t('type.' + b.booking_type) %></td>
+      <td><%= money(b.total_amount) %></td><td><span class="badge <%= b.status %>"><%= t('status.' + b.status) %></span></td><td class="small"><%= fmtDate(b.created_at) %></td></tr>
+    <% }) %>
+  </table></div>
+</div>
+<%- include('../partials/admin-end') %>

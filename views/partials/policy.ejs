@@ -1,0 +1,9 @@
+<div class="card mt">
+  <h3>📋 <%= t('policy.title') %></h3>
+  <ul class="small" style="margin:0;padding-inline-start:18px">
+  <% policy.forEach(function (p) { %>
+    <li><%= p.min_hours_before > 0 ? t('policy.ruleBefore', { h: p.min_hours_before >= 48 ? (p.min_hours_before / 24) + ' ' + t('common.days') : p.min_hours_before + ' ' + t('common.hours') }) : t('policy.ruleLate') %>:
+      <strong><%= p.refund_percent > 0 ? t('policy.refund', { p: p.refund_percent }) : t('policy.noRefund') %></strong></li>
+  <% }) %>
+  </ul>
+</div>
